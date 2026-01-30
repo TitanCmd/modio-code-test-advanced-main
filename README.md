@@ -45,7 +45,7 @@ To begin, complete the sprints below.
 
 # Sprint 1
 
-This sprint requires you to implement some form of user authentication, it may simply be an API key stored against a user, or you may choose to go all out with `laravel/passport` etc and imeplemnt OAuth2.0
+This sprint requires you to implement some form of user authentication, it may simply be an API key stored against a user, or you may choose to go all out with `laravel/passport` etc and implement OAuth2.0
 
 Feel free to create any table(s) you require for the storage of API keys, or OAuth configurations etc.
 
