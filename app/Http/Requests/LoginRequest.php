@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
-class LoginRequest extends \Illuminate\Http\Request
+use Illuminate\Foundation\Http\FormRequest;
+
+class LoginRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -17,6 +19,7 @@ class LoginRequest extends \Illuminate\Http\Request
         return [
             'email' => ['required', 'email'],
             'password' => ['required'],
+            'device_name' => ['required', 'string'],
         ];
     }
 }
