@@ -2,20 +2,25 @@
 
 namespace App\Http\Middleware;
 
-use Illuminate\Auth\Middleware\Authenticate as Middleware;
-use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-class ModBelongsToGame extends Middleware
+class ModBelongsToGame
 {
-    public function handle($request, \Closure $next, ...$guards){
-        if (! $mod = $request->route()->parameter('mod')) {
-            return $next($request);
-            } elseif (! $game = $request->route()->parameter('game')) {
+    public function handle(Request $request, Closure $next): Response
+    {
+        $mod = $request->route('mod');
+        $game = $request->route('game');
+
+        if (! $mod || ! $game) {
             return $next($request);
         }
 
-        // todo finish the middleware
+        if ($mod->game_id !== $game->id) {
+            throw new NotFoundHttpException;
+        }
 
         return $next($request);
     }

@@ -2,17 +2,19 @@
 
 namespace App\Repositories;
 
-/**
- * GameRepository
- *
- * @todo Fill this class with logic relating to model/record management for mods, the repository layer is responsible
- *   for solely dealing with the database
- */
+use App\Models\Game;
+use App\Models\Mod;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 class ModRepository extends BaseRepository
 {
-    private ModRepository $modRepo;
-
-    public function __construct(ModRepository $modRepo)
+    public function __construct(Mod $mod)
     {
+        parent::__construct($mod);
+    }
+
+    public function paginateForGame(Game $game, int $perPage = 15): LengthAwarePaginator
+    {
+        return $this->query()->where('game_id', $game->id)->paginate($perPage);
     }
 }
