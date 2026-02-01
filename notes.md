@@ -1,34 +1,24 @@
 # Notes
 
-actions taken:
+## Decisions
 
-- composer install showed packages needing a specific php version
-- I opted to instead run composer update to get the latest versions of the packages
-- noticed sail in the dependencies and used it to run the application in a container instead of rolling my own
-- ran sail install for a compose file
-- run the containers and what is needed, added steps to running.md
+- **composer update** to get latest versions of packages instead of downgrading php version — opted to bring dependencies up to date for security and maintainability. For production would consider rolling single-package updates unless a security advisory; larger blast radius needs more testing.
+- **sail install** for compose file instead of rolling custom containers — easier to onboard other machines with identical setup.
 
-decisions:
+## Production-readiness callouts (future work)
 
-- composer update to get latest versions of packages instead of downgrading my php version
-  - opted to update to bring the dependencies up to date with latest security patches and improvements for long term maintainability as part of my work. This would have further considerations if a production app such as deployment and if changes where necessary through further testing and with a larger blast radius would consider rolling single package updates to updated versions unless a security advisory was identified.
-- sail install for a compose file instead of running my own containers. This makes it easier to get another machine up to speed with the same setup.
-
-notes:
-
-- cascade on user being removed is questionable, they haven't added this intent in the readme as a requirement. would they want a user that uploads questionable mods to be deleteable then removing all their mods and games as behaviour of the db. even then potentially would be better to just soft delete to retain the data.
-- need further indexes?
-- soft deletes might be better but requirements not outlined
-- named indexes
-- add documentation to the codebase where not inferrable by clean code, eg some inferred functionality or complexity.
-- Use of throwaway import use `\App\xxx\User` when I may use it multiple times in a file, style convention shows I should `use \App\xxx\User` at the top of a file to import to that scope, then I can reuse and if needed to swap out at a future date is in a single spot
-
-todo before production:
+### Security & config
 - `APP_DEBUG=false` in `.env`
-- `sail artisan optimize`
-- `./vendor/bin/pint --test` for formatting
+- `sail artisan optimize` (config, route, view caching)
+- Rate limiting on auth/login and API routes (throttle middleware)
 
+### Database
+- Cascade on user deletion — not in readme; consider: deleting users who uploaded questionable mods would remove all their games/mods. Soft deletes may be preferable to retain audit trail.
+- Soft deletes for Game/Mod — requirements not outlined but worth considering
+- Review indexes — add where query patterns warrant (e.g. `user_id`, `game_id`, `created_at`)
+- Named indexes for clarity in migrations
 
-check:
-
-- why are we on psr4 instead of laravel or 12, its making running pint format all the test casings future refactor could set explicit and have it run as part of ci pipeline.
+### Code quality
+- Add PHPDoc where behaviour isn’t inferrable from clean code
+- Run `./vendor/bin/sail bin pint --dirty` before commits; add to CI pipeline
+- Pint config: clarify `preset` (psr12 vs laravel) — currently may reformat test casing; set explicit preset and run as part of CI
