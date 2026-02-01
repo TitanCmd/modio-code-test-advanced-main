@@ -1,0 +1,26 @@
+meta {
+  name: game create
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{games}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "My Game"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

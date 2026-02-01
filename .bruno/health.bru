@@ -5,13 +5,9 @@ meta {
 }
 
 get {
-  url: localhost/api/health
+  url: {{api}}/health
   body: none
-  auth: bearer
-}
-
-auth:bearer {
-  token: 
+  auth: inherit
 }
 
 settings {

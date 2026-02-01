@@ -1,0 +1,26 @@
+meta {
+  name: game update
+  type: http
+  seq: 10
+}
+
+put {
+  url: {{games}}/{{gameId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Updated Game Name"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

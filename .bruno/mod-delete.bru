@@ -1,0 +1,20 @@
+meta {
+  name: mod delete
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{games}}/{{gameId}}/mods/{{modId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -1,0 +1,16 @@
+meta {
+  name: games list
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{games}}
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

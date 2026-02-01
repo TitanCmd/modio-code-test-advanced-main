@@ -1,0 +1,26 @@
+meta {
+  name: mod update
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{games}}/{{gameId}}/mods/{{modId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Updated Mod Name"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
