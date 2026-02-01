@@ -14,11 +14,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::factory()->create([
+
+        $this->createTestData([
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'testpassword',
         ]);
+
+        $this->createTestData([]);
+    }
+
+    private function createTestData(array $userData): void {
+        $user = User::factory()->create($userData);
 
         $games = Game::factory()->count(3)->create(['user_id' => $user->id]);
 
