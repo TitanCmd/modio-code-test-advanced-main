@@ -1,11 +1,11 @@
 meta {
-  name: mod.io get games
+  name: game get
   type: http
   seq: 2
 }
 
 get {
-  url: {{games}}
+  url: {{games}}/{{gameId}}
   body: none
   auth: inherit
 }

@@ -1,17 +1,23 @@
 meta {
-  name: game delete
+  name: game create
   type: http
-  seq: 11
+  seq: 4
 }
 
-delete {
-  url: {{games}}/{{gameId}}
-  body: none
+post {
+  url: {{games}}
+  body: json
   auth: bearer
 }
 
 auth:bearer {
   token: {{token}}
+}
+
+body:json {
+  {
+    "name": "My Game"
+  }
 }
 
 settings {

@@ -1,23 +1,17 @@
 meta {
-  name: game create
+  name: mod delete
   type: http
-  seq: 9
+  seq: 10
 }
 
-post {
-  url: {{games}}
-  body: json
+delete {
+  url: {{games}}/{{gameId}}/mods/{{modId}}
+  body: none
   auth: bearer
 }
 
 auth:bearer {
   token: {{token}}
-}
-
-body:json {
-  {
-    "name": "My Game"
-  }
 }
 
 settings {

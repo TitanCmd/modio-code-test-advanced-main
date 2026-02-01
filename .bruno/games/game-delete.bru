@@ -1,13 +1,17 @@
 meta {
-  name: game get
+  name: game delete
   type: http
-  seq: 5
+  seq: 7
 }
 
-get {
+delete {
   url: {{games}}/{{gameId}}
   body: none
-  auth: inherit
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
 }
 
 settings {
