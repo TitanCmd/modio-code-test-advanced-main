@@ -135,7 +135,7 @@ Ensure the following business rules apply, using one or more policies where appr
 - Both the mod and the game must be present in the URL/route, however the mod must belong to the game, otherwise a 404 should be returned. (Finish the existing middleware, and apply it to your route)
 - Only the creator of the game or the creator of the mod can update or delete it.
 - Any user must be able to create a mod for a game.
-- Any user can read/view a game.
+- Any user can read/view a mod.
 
 > None of the routes have been registered yet, use the tests to determine the appropriate routes that you need to create to make them work.
 

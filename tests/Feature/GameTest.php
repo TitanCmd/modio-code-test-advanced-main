@@ -184,4 +184,37 @@ class GameTest extends TestCase
             ->deleteJson('api/games/'.$game->id)
             ->assertStatus(Response::HTTP_UNAUTHORIZED);
     }
+
+    public function test_update_fails_when_non_creator_attempts_update(): void
+    {
+        $creator = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $game = Game::factory()->create(['user_id' => $creator->id]);
+        $originalName = $game->name;
+
+        Sanctum::actingAs($otherUser, ['*']);
+
+        $this
+            ->putJson('api/games/'.$game->id, [
+                'name' => 'Hijacked Name',
+            ])
+            ->assertStatus(Response::HTTP_FORBIDDEN);
+
+        $this->assertSame($originalName, $game->fresh()->name);
+    }
+
+    public function test_delete_fails_when_non_creator_attempts_delete(): void
+    {
+        $creator = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $game = Game::factory()->create(['user_id' => $creator->id]);
+
+        Sanctum::actingAs($otherUser, ['*']);
+
+        $this
+            ->deleteJson('api/games/'.$game->id)
+            ->assertStatus(Response::HTTP_FORBIDDEN);
+
+        $this->assertNotNull(Game::find($game->id));
+    }
 }
