@@ -115,7 +115,7 @@ Finish the `create_mod_table` migration by ensuring it contains the following co
 
 | Column name | Description                          |
 | ----------- | ------------------------------------ |
-| id          | The ID for the game                  |
+| id          | The ID for the mod                  |
 | game_id     | The game this mod belongs to         |
 | user_id     | The user who created the mod         |
 | name        | The name of the mod                  |

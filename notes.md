@@ -16,22 +16,19 @@ decisions:
 
 notes:
 
-- cascade on user being removed is questionable.
-- look into further indexes
-- look into soft deletes
+- cascade on user being removed is questionable, they haven't added this intent in the readme as a requirement. would they want a user that uploads questionable mods to be deleteable then removing all their mods and games as behaviour of the db. even then potentially would be better to just soft delete to retain the data.
+- need further indexes?
+- soft deletes might be better but requirements not outlined
 - named indexes
-- add documentation to the codebase
+- add documentation to the codebase where not inferrable by clean code, eg some inferred functionality or complexity.
 - Use of throwaway import use `\App\xxx\User` when I may use it multiple times in a file, style convention shows I should `use \App\xxx\User` at the top of a file to import to that scope, then I can reuse and if needed to swap out at a future date is in a single spot
 
 todo before production:
 - `APP_DEBUG=false` in `.env`
 - `sail artisan optimize`
 - `./vendor/bin/pint --test` for formatting
-- likely resolve `/up` or `/health` not working
 
 
 check:
 
 - why are we on psr4 instead of laravel or 12, its making running pint format all the test casings future refactor could set explicit and have it run as part of ci pipeline.
-- should the migration table data types be more locked down for production? eg should string use default length, or should we be more strict?
-- get health endpoint working
