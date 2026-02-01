@@ -35,5 +35,8 @@ class DatabaseSeeder extends Seeder
                 'user_id' => $user->id,
             ]);
         }
+
+        $token = $user->createToken('seed')->plainTextToken;
+        $this->command->info("Database seeded! Test user: {$user->email}, API token: {$token}");
     }
 }
