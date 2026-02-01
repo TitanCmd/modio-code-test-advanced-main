@@ -1,0 +1,16 @@
+meta {
+  name: mods list
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{games}}/{{gameId}}/mods
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

@@ -1,0 +1,26 @@
+meta {
+  name: game create
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{games}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Made via endpoint"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

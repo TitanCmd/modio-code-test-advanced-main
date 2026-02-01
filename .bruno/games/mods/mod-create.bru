@@ -1,0 +1,26 @@
+meta {
+  name: mod create
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{games}}/{{gameId}}/mods
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "My Mod"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

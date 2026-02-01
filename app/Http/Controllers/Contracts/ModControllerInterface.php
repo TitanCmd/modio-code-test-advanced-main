@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Contracts;
 
+use App\Http\Requests\StoreModRequest;
+use App\Http\Requests\UpdateModRequest;
 use App\Models\Game;
 use App\Models\Mod;
 use Illuminate\Http\JsonResponse;
@@ -12,51 +14,13 @@ use Illuminate\Http\Request;
  */
 interface ModControllerInterface
 {
-    /**
-     * Browse Mods.
-     *
-     * @param Request $request
-     * @param Game $game
-     * @return JsonResponse
-     */
-    public function browse(Request $request, Game $game) : JsonResponse;
+    public function browse(Request $request, Game $game): JsonResponse;
 
-    /**
-     * Create a mod.
-     *
-     * @param Request $request
-     * @param Game $game
-     * @return JsonResponse
-     */
-    public function create(Request $request, Game $game);
+    public function create(StoreModRequest $request, Game $game): JsonResponse;
 
-    /**
-     * Read/view a mod.
-     *
-     * @param Request $request
-     * @param Game $game
-     * @param Mod $mod
-     * @return JsonResponse
-     */
-    public function read(Request $request, Game $game, Mod $mod) : JsonResponse;
+    public function read(Request $request, Game $game, Mod $mod): JsonResponse;
 
-    /**
-     * Update a mod.
-     *
-     * @param Request $request
-     * @param Game $game
-     * @param Mod $mod
-     * @return JsonResponse
-     */
-    public function update(Request $request, Game $game, Mod $mod) : JsonResponse;
+    public function update(UpdateModRequest $request, Game $game, Mod $mod): JsonResponse;
 
-    /**
-     * Delete a mod.
-     *
-     * @param Request $request
-     * @param Game $game
-     * @param Mod $mod
-     * @return JsonResponse
-     */
-    public function delete(Request $request, Game $game, Mod $mod) : JsonResponse;
+    public function delete(Request $request, Game $game, Mod $mod): JsonResponse;
 }

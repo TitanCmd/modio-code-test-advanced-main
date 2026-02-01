@@ -1,0 +1,20 @@
+meta {
+  name: game delete
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{games}}/{{gameId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

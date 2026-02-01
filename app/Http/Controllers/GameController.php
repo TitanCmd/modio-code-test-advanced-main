@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Contracts\GameControllerInterface;
+use App\Http\Requests\StoreGameRequest;
+use App\Http\Requests\UpdateGameRequest;
 use App\Models\Game;
 use App\Services\GameService;
 use Illuminate\Http\JsonResponse;
@@ -10,34 +12,44 @@ use Illuminate\Http\Request;
 
 class GameController extends Controller implements GameControllerInterface
 {
-    private GameService $gameService;
-
-    public function __construct(GameService $gameService)
-    {
-    }
+    public function __construct(
+        private GameService $gameService
+    ) {}
 
     public function browse(Request $request): JsonResponse
     {
-        // TODO: Implement browse() method.
+        $games = $this->gameService->browse();
+
+        return response()->json($games);
     }
 
-    public function create(Request $request): JsonResponse
+    public function create(StoreGameRequest $request): JsonResponse
     {
-        // TODO: Implement create() method.
+        $game = $this->gameService->create($request->validated());
+
+        return response()->json($game, 201);
     }
 
     public function read(Request $request, Game $game): JsonResponse
     {
-        // TODO: Implement read() method.
+        return response()->json($game);
     }
 
-    public function update(Request $request, Game $game): JsonResponse
+    public function update(UpdateGameRequest $request, Game $game): JsonResponse
     {
-        // TODO: Implement update() method.
+        $this->authorize('update', $game);
+
+        $this->gameService->update($game, $request->validated());
+
+        return response()->json($game->fresh());
     }
 
     public function delete(Request $request, Game $game): JsonResponse
     {
-        // TODO: Implement delete() method.
+        $this->authorize('delete', $game);
+
+        $this->gameService->delete($game);
+
+        return response()->json(null, 204);
     }
 }

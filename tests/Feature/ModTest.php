@@ -2,49 +2,53 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\Game;
 use App\Models\Mod;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Response;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class ModTest extends TestCase
 {
-    public function testBrowseSucceeds() : void
+    use RefreshDatabase;
+
+    public function test_browse_succeeds(): void
     {
-        // todo update this test to assert that a paginated response was given.
-        //  in order for this test to pass, you will need to seed at least 1 game
-        //  and 1 mod
-        $game = Game::inRandomOrder()->first();
-        $mod = Game::query()->where('game', '=', $game->id)->first();
+        $game = Game::factory()->create();
+        $mod = Mod::factory()->for($game)->create();
 
         $this
-            ->get('games/'.$game->id.'/mods')
+            ->getJson('api/games/'.$game->id.'/mods')
             ->assertStatus(Response::HTTP_OK)
             ->assertJsonStructure([
-                'id',
-                'name',
-                'game_id',
-                'user_id',
-                'created_at',
-                'updated_at'
+                'data' => [
+                    [
+                        'id',
+                        'name',
+                        'game_id',
+                        'user_id',
+                        'created_at',
+                        'updated_at',
+                    ],
+                ],
+                'links',
             ])
             ->assertJsonFragment([
-                'id' => $mod->id
-                // todo assert game is valid
-                // todo assert user is valid
+                'id' => $mod->id,
             ]);
     }
 
-    public function testCreateSucceedsWhileAuthenticated() : void
+    public function test_create_succeeds_while_authenticated(): void
     {
-        $game = Game::inRandomOrder()->first();
+        $user = User::factory()->create();
+        Sanctum::actingAs($user, ['*']);
+        $game = Game::factory()->create();
 
-        // todo this endpoint must be secured by user authentication, modify the post call
-        //   below to include the required header or URL parameter to achieve that
         $this
-            ->post('games/'.$game->id.'/mods', [
-                'name' => 'Lightsaber'
+            ->postJson('api/games/'.$game->id.'/mods', [
+                'name' => 'Lightsaber',
             ])
             ->assertStatus(Response::HTTP_CREATED)
             ->assertJsonStructure([
@@ -53,75 +57,81 @@ class ModTest extends TestCase
                 'game_id',
                 'user_id',
                 'created_at',
-                'updated_at'
-            ])
-            ->assertJsonFragment([
-                'name' => 'Lightsaber'
-                // todo assert game is valid
-                // todo assert user is valid
-            ]);
-    }
-
-    public function testReadSucceeds() : void
-    {
-        // todo create the game that we are going to add a mod to, adding the required authentication
-        $response = $this->post('games', [
-            'name' => 'Rogue Knight'
-        ])->assertStatus(Response::HTTP_CREATED);
-
-        // todo create the mod against the game we created above, add your auth
-        $response = $this->post('games/'.$response->json('id').'/mods', [
-            'name' => 'Lightsaber'
-        ])->assertStatus(Response::HTTP_CREATED);
-
-        // view the mod
-        $this
-            ->get('games/'.$response->json('id').'/mods/'.$response->json('id'))
-            ->assertStatus(Response::HTTP_OK)
-            ->assertJsonStructure([
-                'id',
-                'name',
-                'game_id',
-                'user_id',
-                'created_at',
-                'updated_at'
+                'updated_at',
             ])
             ->assertJsonFragment([
                 'name' => 'Lightsaber',
-                // todo assert game is valid
-                // todo assert user is valid
+                'game_id' => $game->id,
+                'user_id' => $user->id,
             ]);
-
-
     }
 
-    public function testCreateFailsWhileUnauthenticated() : void
+    public function test_read_succeeds(): void
     {
-        $game = Game::inRandomOrder()->first();
+        $user = User::factory()->create();
+        Sanctum::actingAs($user, ['*']);
+
+        $gameResponse = $this->postJson('api/games', [
+            'name' => 'Rogue Knight',
+        ])->assertStatus(Response::HTTP_CREATED);
+
+        $gameId = $gameResponse->json('id');
+
+        $modResponse = $this->postJson('api/games/'.$gameId.'/mods', [
+            'name' => 'Lightsaber',
+        ])->assertStatus(Response::HTTP_CREATED);
+
+        $modId = $modResponse->json('id');
 
         $this
-            ->post('games/'.$game->id.'/mods', [
-                'name' => 'Lightsaber'
+            ->getJson('api/games/'.$gameId.'/mods/'.$modId)
+            ->assertStatus(Response::HTTP_OK)
+            ->assertJsonStructure([
+                'id',
+                'name',
+                'game_id',
+                'user_id',
+                'created_at',
+                'updated_at',
+            ])
+            ->assertJsonFragment([
+                'name' => 'Lightsaber',
+                'game_id' => $gameId,
+                'user_id' => $user->id,
+            ]);
+    }
+
+    public function test_create_fails_while_unauthenticated(): void
+    {
+        $game = Game::factory()->create();
+
+        $this
+            ->postJson('api/games/'.$game->id.'/mods', [
+                'name' => 'Lightsaber',
             ])
             ->assertStatus(Response::HTTP_UNAUTHORIZED);
     }
 
-    public function testUpdateSucceedsWhileAuthenticated() : void
+    public function test_update_succeeds_while_authenticated(): void
     {
-        // todo again create the game, include the auth.
-        $response = $this->post('games', [
-            'name' => 'Rogue Knight'
+        $user = User::factory()->create();
+        Sanctum::actingAs($user, ['*']);
+
+        $gameResponse = $this->postJson('api/games', [
+            'name' => 'Rogue Knight',
         ])->assertStatus(Response::HTTP_CREATED);
 
-        // todo create the mod, include the auth.
-        $response = $this->post('games/'.$response->json('id').'/mods', [
-            'name' => 'Lightsaber'
+        $gameId = $gameResponse->json('id');
+
+        $modResponse = $this->postJson('api/games/'.$gameId.'/mods', [
+            'name' => 'Lightsaber',
         ])->assertStatus(Response::HTTP_CREATED);
 
-        // todo update the game, include the auth.
+        $modId = $modResponse->json('id');
+
         $this
-            ->put('games/'.$mod->id.'/mods/'.$game->id, [
-                'name' => 'Lightsabers (Full set)'
+            ->putJson('api/games/'.$gameId.'/mods/'.$modId, [
+                'name' => 'Lightsabers (Full set)',
             ])
             ->assertStatus(Response::HTTP_OK)
             ->assertJsonStructure([
@@ -130,77 +140,183 @@ class ModTest extends TestCase
                 'game_id',
                 'user_id',
                 'created_at',
-                'updated_at'
+                'updated_at',
             ])
             ->assertJsonFragment([
-                'name' => 'Lightsabers (Full set)'
-                // todo assert game is valid
-                // todo assert user is valid
+                'name' => 'Lightsabers (Full set)',
+                'game_id' => $gameId,
+                'user_id' => $user->id,
             ]);
     }
 
-    public function testUpdateFailsWhileUnauthenticated() : void
+    public function test_update_fails_while_unauthenticated(): void
     {
-        // todo again create the game, include VALID auth here, just to create the game successfully.
-        $response = $this->post('games', [
-            'name' => 'Rogue Knight'
-        ]);
+        $mod = Mod::factory()->create();
 
-        // this however should fail with 401 Unauthorized, as expected
         $this
-            ->put('games/'.$response->json('id').'/mods/'.$mod->id, [
-                'name' => 'Lightsabers (Full set)'
+            ->putJson('api/games/'.$mod->game_id.'/mods/'.$mod->id, [
+                'name' => 'Lightsabers (Full set)',
             ])
             ->assertStatus(Response::HTTP_UNAUTHORIZED);
     }
 
-    public function testDeleteSucceedsWhileAuthenticated() : void
+    public function test_delete_succeeds_while_authenticated(): void
     {
-        // todo again create the game, include the auth just so that we have something to attempt to delete.
-        $response = $this->post('games', [
-            'name' => 'Rogue Knight'
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+
+        $gameResponse = $this->postJson('api/games', [
+            'name' => 'Rogue Knight',
         ]);
 
-        $gameId = $response->json('id');
+        $gameId = $gameResponse->json('id');
 
-        // todo create the mod, include the auth.
-        $response = $this->post('games/'.$gameId.'/mods', [
-            'name' => 'Lightsaber'
+        $modResponse = $this->postJson('api/games/'.$gameId.'/mods', [
+            'name' => 'Lightsaber',
         ])->assertStatus(Response::HTTP_CREATED);
 
-        // and just for sanity we make sure it actually got created
+        $modId = $modResponse->json('id');
+
         $this
-            ->get('games/'.$gameId.'/mods/'.$response->json('id'))
+            ->getJson('api/games/'.$gameId.'/mods/'.$modId)
             ->assertStatus(Response::HTTP_OK);
 
-        // then we finally attempt to delete it without authentication present
         $this
-            ->delete('games/'.$gameId.'/mods/'.$response->json('id'))
+            ->deleteJson('api/games/'.$gameId.'/mods/'.$modId)
             ->assertStatus(Response::HTTP_NO_CONTENT);
     }
 
-    public function testDeleteFailsWhileUnauthenticated() : void
+    public function test_delete_fails_while_unauthenticated(): void
     {
-        // todo again create the game, include the auth just so that we have something to attempt to delete.
-        $response = $this->post('games', [
-            'name' => 'Rogue Knight'
-        ]);
+        $mod = Mod::factory()->create();
 
-        $gameId = $response->json('id');
-
-        // todo create the mod, include the auth.
-        $response = $this->post('games/'.$gameId.'/mods', [
-            'name' => 'Lightsaber'
-        ])->assertStatus(Response::HTTP_CREATED);
-
-        // and just for sanity we make sure it actually got created
         $this
-            ->get('games/'.$gameId.'/mods/'.$response->json('id'))
-            ->assertStatus(Response::HTTP_OK);
-
-        // then we finally attempt to delete it without authentication present
-        $this
-            ->delete('games/'.$gameId.'/mods/'.$response->json('id'))
+            ->deleteJson('api/games/'.$mod->game_id.'/mods/'.$mod->id)
             ->assertStatus(Response::HTTP_UNAUTHORIZED);
+    }
+
+    public function test_read_returns_404_when_mod_does_not_belong_to_game(): void
+    {
+        $gameA = Game::factory()->create();
+        $gameB = Game::factory()->create();
+        $modOfGameB = Mod::factory()->for($gameB)->create();
+
+        $this
+            ->getJson('api/games/'.$gameA->id.'/mods/'.$modOfGameB->id)
+            ->assertStatus(Response::HTTP_NOT_FOUND);
+    }
+
+    public function test_update_returns_404_when_mod_does_not_belong_to_game(): void
+    {
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+        $gameA = Game::factory()->create();
+        $gameB = Game::factory()->create();
+        $modOfGameB = Mod::factory()->for($gameB)->create();
+
+        $this
+            ->putJson('api/games/'.$gameA->id.'/mods/'.$modOfGameB->id, [
+                'name' => 'Hijacked',
+            ])
+            ->assertStatus(Response::HTTP_NOT_FOUND);
+    }
+
+    public function test_delete_returns_404_when_mod_does_not_belong_to_game(): void
+    {
+        Sanctum::actingAs(User::factory()->create(), ['*']);
+        $gameA = Game::factory()->create();
+        $gameB = Game::factory()->create();
+        $modOfGameB = Mod::factory()->for($gameB)->create();
+
+        $this
+            ->deleteJson('api/games/'.$gameA->id.'/mods/'.$modOfGameB->id)
+            ->assertStatus(Response::HTTP_NOT_FOUND);
+    }
+
+    public function test_update_succeeds_when_game_creator_updates_mod(): void
+    {
+        $gameCreator = User::factory()->create();
+        $modCreator = User::factory()->create();
+        $game = Game::factory()->create(['user_id' => $gameCreator->id]);
+        $mod = Mod::factory()->for($game)->create(['user_id' => $modCreator->id]);
+
+        Sanctum::actingAs($gameCreator, ['*']);
+
+        $this
+            ->putJson('api/games/'.$game->id.'/mods/'.$mod->id, [
+                'name' => 'Updated by game creator',
+            ])
+            ->assertStatus(Response::HTTP_OK)
+            ->assertJsonFragment(['name' => 'Updated by game creator']);
+
+        $this->assertSame('Updated by game creator', $mod->fresh()->name);
+    }
+
+    public function test_delete_succeeds_when_game_creator_deletes_mod(): void
+    {
+        $gameCreator = User::factory()->create();
+        $modCreator = User::factory()->create();
+        $game = Game::factory()->create(['user_id' => $gameCreator->id]);
+        $mod = Mod::factory()->for($game)->create(['user_id' => $modCreator->id]);
+
+        Sanctum::actingAs($gameCreator, ['*']);
+
+        $this
+            ->deleteJson('api/games/'.$game->id.'/mods/'.$mod->id)
+            ->assertStatus(Response::HTTP_NO_CONTENT);
+
+        $this->assertNull(Mod::find($mod->id));
+    }
+
+    public function test_update_succeeds_when_mod_creator_updates_mod(): void
+    {
+        $gameCreator = User::factory()->create();
+        $modCreator = User::factory()->create();
+        $game = Game::factory()->create(['user_id' => $gameCreator->id]);
+        $mod = Mod::factory()->for($game)->create(['user_id' => $modCreator->id]);
+
+        Sanctum::actingAs($modCreator, ['*']);
+
+        $this
+            ->putJson('api/games/'.$game->id.'/mods/'.$mod->id, [
+                'name' => 'Updated by mod creator',
+            ])
+            ->assertStatus(Response::HTTP_OK)
+            ->assertJsonFragment(['name' => 'Updated by mod creator']);
+    }
+
+    public function test_update_fails_when_non_creator_attempts_update(): void
+    {
+        $gameCreator = User::factory()->create();
+        $modCreator = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $game = Game::factory()->create(['user_id' => $gameCreator->id]);
+        $mod = Mod::factory()->for($game)->create(['user_id' => $modCreator->id]);
+        $originalName = $mod->name;
+
+        Sanctum::actingAs($otherUser, ['*']);
+
+        $this
+            ->putJson('api/games/'.$game->id.'/mods/'.$mod->id, [
+                'name' => 'Hijacked',
+            ])
+            ->assertStatus(Response::HTTP_FORBIDDEN);
+
+        $this->assertSame($originalName, $mod->fresh()->name);
+    }
+
+    public function test_delete_fails_when_non_creator_attempts_delete(): void
+    {
+        $gameCreator = User::factory()->create();
+        $modCreator = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $game = Game::factory()->create(['user_id' => $gameCreator->id]);
+        $mod = Mod::factory()->for($game)->create(['user_id' => $modCreator->id]);
+
+        Sanctum::actingAs($otherUser, ['*']);
+
+        $this
+            ->deleteJson('api/games/'.$game->id.'/mods/'.$mod->id)
+            ->assertStatus(Response::HTTP_FORBIDDEN);
+
+        $this->assertNotNull(Mod::find($mod->id));
     }
 }
