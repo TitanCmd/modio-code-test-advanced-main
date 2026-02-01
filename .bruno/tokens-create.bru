@@ -1,0 +1,20 @@
+meta {
+  name: tokens/create
+  type: http
+  seq: 4
+}
+
+post {
+  url: localhost/api/tokens/create
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: testremembertoken
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

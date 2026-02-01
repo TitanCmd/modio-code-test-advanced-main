@@ -1,0 +1,24 @@
+meta {
+  name: login
+  type: http
+  seq: 2
+}
+
+post {
+  url: localhost/api/login
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "email": "test@example.com",
+    "password": "testpassword",
+    "device_name": "testdevice"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
